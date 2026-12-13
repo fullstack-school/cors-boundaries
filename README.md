@@ -97,7 +97,7 @@ Runs 1 to 3 got an app whose README puts the frontend on `http://localhost:5173`
 
 ## Limits
 
-- One browser: Chrome 156 here, the runner's Chrome on GitHub Actions. Safari and Firefox block third-party cookies by default, so the reflected-origin read fails there, as it does here with them blocked; the form POST doesn't depend on that setting.
+- One browser: Chrome 156 here, the runner's Chrome on GitHub Actions. MDN notes that the default third-party cookie policy differs between browsers; where they're blocked, the reflected-origin read fails, as it does here with them blocked. The form POST doesn't depend on that setting.
 - The three sites are names on one loopback server. Real DNS, a CDN or a proxy that adds its own CORS headers aren't tested.
 - The two-minute case waits 125 seconds, so `npm test` skips it unless `SLOW=1`.
 - The agent runs are six samples from one model on one day, with one way of describing the problem.
