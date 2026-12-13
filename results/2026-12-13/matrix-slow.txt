@@ -1,24 +1,24 @@
-attack                           cors       cookie  3p cooks defense       result
-form from evil.test              allowlist  None    allowed  -             email changed, no preflight
-text/plain fetch from evil.test  allowlist  None    allowed  -             handler ran signed in, no preflight
-json fetch from evil.test        allowlist  None    allowed  -             POST never sent, preflight
-read from app.shop.test          allowlist  None    allowed  -             read ada@shop.test
-read from evil.test              allowlist  None    allowed  -             script blocked from reading
-read from app.shop.test          wildcard   None    allowed  -             script blocked from reading
-read from evil.test              reflect    None    allowed  -             read ada@shop.test
-read from evil.test              reflect    None    blocked  -             read a 401
-read from evil.test              reflect    Lax     allowed  -             read a 401
-steal token from evil.test       reflect    None    allowed  CSRF token    email changed, no preflight
-form from evil.test              allowlist  None    blocked  -             email changed, no preflight
-form from evil.test              allowlist  Lax     allowed  -             refused 401, no preflight
-form from blog.shop.test         allowlist  Lax     allowed  -             email changed, no preflight
-form from evil.test              allowlist  unset   allowed  -             email changed, no preflight
-form from evil.test              allowlist  None    allowed  CSRF token    refused 403, no preflight
-form from evil.test              allowlist  None    allowed  Origin check  refused 403, no preflight
-form from blog.shop.test         allowlist  Lax     allowed  Origin check  refused 403, no preflight
-form from evil.test              allowlist  unset   allowed  -             refused 401, no preflight (after 125 s)
+from           request    cors      cookie extra  result
+evil.test      form       allowlist None   -      email changed
+evil.test      text/plain allowlist None   -      handler ran
+evil.test      json       allowlist None   -      preflight refused
+app.shop.test  read       allowlist None   -      read ada@shop.test
+evil.test      read       allowlist None   -      blocked
+app.shop.test  read       wildcard  None   -      blocked
+evil.test      read       reflect   None   -      read ada@shop.test
+evil.test      read       reflect   None   3p off got a 401
+evil.test      read       reflect   Lax    -      got a 401
+evil.test      steal      reflect   None   token  email changed
+evil.test      form       allowlist None   3p off email changed
+evil.test      form       allowlist Lax    -      refused 401
+blog.shop.test form       allowlist Lax    -      email changed
+evil.test      form       allowlist unset  -      email changed
+evil.test      form       allowlist None   token  refused 403
+evil.test      form       allowlist None   origin refused 403
+blog.shop.test form       allowlist Lax    origin refused 403
+evil.test      form       allowlist unset  -      refused 401 (after 125 s)
 
-from Node, Origin: https://evil.test, allowlist: 200 {"email":"ada@shop.test","name":"Ada"}
+Node, Origin evil.test: 200 {"email":"ada@shop.test","name":"Ada"}
 access-control-allow-origin: (none)
 
 Chrome/156.0.8078.129, linux 6.12.68+ x64, Node v24.23.0

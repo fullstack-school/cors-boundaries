@@ -2,20 +2,25 @@
 
 [![ci](https://github.com/fullstack-school/cors-boundaries/actions/workflows/ci.yml/badge.svg)](https://github.com/fullstack-school/cors-boundaries/actions/workflows/ci.yml) [![Node 24.7+](https://img.shields.io/badge/node-24.7%2B-2f6f4f)](https://nodejs.org) [![Article](https://img.shields.io/badge/article-fullstack.school-2f6f4f)](https://fullstack.school/cors-vs-csrf/) [![Open in Codespaces](https://img.shields.io/badge/open_in-Codespaces-24292f?logo=github&logoColor=white)](https://codespaces.new/fullstack-school/cors-boundaries)
 
-An Express API, its frontend and an attacker's page on three HTTPS sites, driven by headless Chrome, showing which cross-site requests CORS stops, which it doesn't, and what stops the rest.
+An Express API, its frontend, a sibling subdomain and an attacker's page on four HTTPS origins, driven by headless Chrome, showing which cross-site requests CORS stops, which it doesn't, and what stops the rest.
 
 ```console
-$ npm run matrix
-attack                           cors       cookie  3p cooks defense       result
-form from evil.test              allowlist  None    allowed  -             email changed, no preflight
-text/plain fetch from evil.test  allowlist  None    allowed  -             handler ran signed in, no preflight
-json fetch from evil.test        allowlist  None    allowed  -             POST never sent, preflight
-read from evil.test              allowlist  None    allowed  -             script blocked from reading
-read from evil.test              reflect    None    allowed  -             read ada@shop.test
-steal token from evil.test       reflect    None    allowed  CSRF token    email changed, no preflight
-form from evil.test              allowlist  Lax     allowed  -             refused 401, no preflight
-form from blog.shop.test         allowlist  Lax     allowed  -             email changed, no preflight
-form from evil.test              allowlist  None    allowed  Origin check  refused 403, no preflight
+$ npm run matrix --silent
+from           request    cors      cookie extra  result
+evil.test      form       allowlist None   -      email changed
+evil.test      text/plain allowlist None   -      handler ran
+evil.test      json       allowlist None   -      preflight refused
+app.shop.test  read       allowlist None   -      read ada@shop.test
+evil.test      read       allowlist None   -      blocked
+app.shop.test  read       wildcard  None   -      blocked
+evil.test      read       reflect   None   -      read ada@shop.test
+…
+evil.test      steal      reflect   None   token  email changed
+…
+blog.shop.test form       allowlist Lax    -      email changed
+…
+evil.test      form       allowlist None   origin refused 403
+blog.shop.test form       allowlist Lax    origin refused 403
 …
 ```
 
@@ -41,7 +46,7 @@ $ npm test
 …
 ```
 
-`npm run matrix` prints the whole table; [`results/2026-12-13/`](results/2026-12-13) has the run quoted here, the slow one and the two screenshots from `npm run screenshot`. `SLOW=1 npm run matrix` adds the case that waits two minutes after sign-in.
+`npm run matrix` prints the whole table (every write in it went without a preflight, except the JSON one; a row would end in "after preflight" otherwise); [`results/2026-12-13/`](results/2026-12-13) has the run quoted here, the slow one and the two screenshots from `npm run screenshot`. `SLOW=1 npm run matrix` adds the case that waits two minutes after sign-in.
 
 ## Use it in your project
 

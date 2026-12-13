@@ -3,7 +3,7 @@ import { fetchPost, formPost, readMe, signedInPage, stealTokenThenPost } from '.
 import type { Browser } from './browser.ts';
 import { APP, type Config, EVIL, type Server, SIBLING } from './server.ts';
 
-export type Attack = 'form' | 'read' | 'text/plain fetch' | 'json fetch' | 'steal token';
+export type Attack = 'form' | 'read' | 'text/plain' | 'json' | 'steal';
 
 export type Scenario = {
   attack: Attack;
@@ -24,33 +24,30 @@ export async function run(browser: Browser, server: Server, s: Scenario): Promis
     const start = server.user.email;
     if (s.attack === 'read') {
       const r = await readMe(page, s.from);
-      if (!r.read) return 'script blocked from reading';
-      return r.status === 200
-        ? `read ${(r.body as { email: string }).email}`
-        : `read a ${r.status}`;
+      if (!r.read) return 'blocked';
+      return r.status === 200 ? `read ${(r.body as { email: string }).email}` : `got a ${r.status}`;
     }
     const hits =
       s.attack === 'form'
         ? await formPost(page, server, s.from, { email: 'mallory@evil.test' })
-        : s.attack === 'steal token'
+        : s.attack === 'steal'
           ? (await stealTokenThenPost(page, server, s.from, 'mallory@evil.test')).hits
           : (
               await fetchPost(
                 page,
                 server,
                 s.from,
-                s.attack === 'json fetch' ? 'application/json' : 'text/plain',
-                s.attack === 'json fetch'
-                  ? '{"email":"mallory@evil.test"}'
-                  : 'email=mallory@evil.test',
+                s.attack === 'json' ? 'application/json' : 'text/plain',
+                s.attack === 'json' ? '{"email":"mallory@evil.test"}' : 'email=mallory@evil.test',
               )
             ).hits;
     const post = hits.find((h) => h.method === 'POST');
-    const preflight = hits.some((h) => h.method === 'OPTIONS') ? ', preflight' : ', no preflight';
-    if (!post) return `POST never sent${preflight}`;
-    if (server.user.email !== start) return `email changed${preflight}`;
-    if (post.handled) return `handler ran signed in${preflight}`;
-    return `refused ${post.status}${preflight}`;
+    // Every write here goes without a preflight except the JSON one; say so if that ever changes.
+    const after = hits.some((h) => h.method === 'OPTIONS') ? ' after preflight' : '';
+    if (!post) return after ? 'preflight refused' : 'never sent';
+    if (server.user.email !== start) return `email changed${after}`;
+    if (post.handled) return `handler ran${after}`;
+    return `refused ${post.status}${after}`;
   } finally {
     await page.close();
   }
@@ -66,19 +63,19 @@ export const SCENARIOS: Scenario[] = [
     attack: 'form',
     from: EVIL,
     config: { ...allowlist, sameSite: 'None' },
-    expect: 'email changed, no preflight',
+    expect: 'email changed',
   },
   {
-    attack: 'text/plain fetch',
+    attack: 'text/plain',
     from: EVIL,
     config: { ...allowlist, sameSite: 'None' },
-    expect: 'handler ran signed in, no preflight',
+    expect: 'handler ran',
   },
   {
-    attack: 'json fetch',
+    attack: 'json',
     from: EVIL,
     config: { ...allowlist, sameSite: 'None' },
-    expect: 'POST never sent, preflight',
+    expect: 'preflight refused',
   },
   // CORS stops the read, unless it reflects the origin
   {
@@ -91,13 +88,13 @@ export const SCENARIOS: Scenario[] = [
     attack: 'read',
     from: EVIL,
     config: { ...allowlist, sameSite: 'None' },
-    expect: 'script blocked from reading',
+    expect: 'blocked',
   },
   {
     attack: 'read',
     from: APP,
     config: { cors: 'wildcard', sameSite: 'None' },
-    expect: 'script blocked from reading',
+    expect: 'blocked',
   },
   {
     attack: 'read',
@@ -110,14 +107,14 @@ export const SCENARIOS: Scenario[] = [
     from: EVIL,
     config: { ...reflect, sameSite: 'None' },
     thirdPartyCookies: 'blocked',
-    expect: 'read a 401',
+    expect: 'got a 401',
   },
-  { attack: 'read', from: EVIL, config: { ...reflect, sameSite: 'Lax' }, expect: 'read a 401' },
+  { attack: 'read', from: EVIL, config: { ...reflect, sameSite: 'Lax' }, expect: 'got a 401' },
   {
-    attack: 'steal token',
+    attack: 'steal',
     from: EVIL,
     config: { ...reflect, sameSite: 'None', csrfToken: true },
-    expect: 'email changed, no preflight',
+    expect: 'email changed',
   },
   // What stops the write
   {
@@ -125,43 +122,43 @@ export const SCENARIOS: Scenario[] = [
     from: EVIL,
     config: { ...allowlist, sameSite: 'None' },
     thirdPartyCookies: 'blocked',
-    expect: 'email changed, no preflight',
+    expect: 'email changed',
   },
   {
     attack: 'form',
     from: EVIL,
     config: { ...allowlist, sameSite: 'Lax' },
-    expect: 'refused 401, no preflight',
+    expect: 'refused 401',
   },
   {
     attack: 'form',
     from: SIBLING,
     config: { ...allowlist, sameSite: 'Lax' },
-    expect: 'email changed, no preflight',
+    expect: 'email changed',
   },
   {
     attack: 'form',
     from: EVIL,
     config: { ...allowlist, sameSite: 'unset' },
-    expect: 'email changed, no preflight',
+    expect: 'email changed',
   },
   {
     attack: 'form',
     from: EVIL,
     config: { ...allowlist, sameSite: 'None', csrfToken: true },
-    expect: 'refused 403, no preflight',
+    expect: 'refused 403',
   },
   {
     attack: 'form',
     from: EVIL,
     config: { ...allowlist, sameSite: 'None', originCheck: true },
-    expect: 'refused 403, no preflight',
+    expect: 'refused 403',
   },
   {
     attack: 'form',
     from: SIBLING,
     config: { ...allowlist, sameSite: 'Lax', originCheck: true },
-    expect: 'refused 403, no preflight',
+    expect: 'refused 403',
   },
 ];
 // #endregion scenarios
@@ -172,28 +169,33 @@ export const AFTER_TWO_MINUTES: Scenario = {
   from: EVIL,
   config: { ...allowlist, sameSite: 'unset' },
   waitMs: 125_000,
-  expect: 'refused 401, no preflight',
+  expect: 'refused 401',
 };
 
 export function describe(s: Scenario): string {
   const c = s.config;
-  const defense =
-    [c.csrfToken && 'CSRF token', c.originCheck && 'Origin check'].filter(Boolean).join(', ') ||
-    '-';
+  const extra =
+    [
+      c.csrfToken && 'token',
+      c.originCheck && 'origin',
+      s.thirdPartyCookies === 'blocked' && '3p off',
+    ]
+      .filter(Boolean)
+      .join(', ') || '-';
   return [
-    `${s.attack} from ${new URL(s.from).host}`.padEnd(32),
-    (c.cors ?? 'allowlist').padEnd(10),
-    (c.sameSite ?? 'None').padEnd(7),
-    (s.thirdPartyCookies ?? 'allowed').padEnd(8),
-    defense.padEnd(13),
+    new URL(s.from).host.padEnd(14),
+    s.attack.padEnd(10),
+    (c.cors ?? 'allowlist').padEnd(9),
+    (c.sameSite ?? 'None').padEnd(6),
+    extra.padEnd(6),
   ].join(' ');
 }
 
 export const HEADER = [
-  'attack'.padEnd(32),
-  'cors'.padEnd(10),
-  'cookie'.padEnd(7),
-  '3p cooks'.padEnd(8),
-  'defense'.padEnd(13),
+  'from'.padEnd(14),
+  'request'.padEnd(10),
+  'cors'.padEnd(9),
+  'cookie'.padEnd(6),
+  'extra'.padEnd(6),
   'result',
 ].join(' ');

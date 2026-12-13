@@ -20,7 +20,7 @@ for (const s of list) {
 }
 server.reset();
 const curl = await curlMe(server.port);
-console.log(`\nfrom Node, Origin: https://evil.test, allowlist: ${curl.status} ${curl.body}`);
+console.log(`\nNode, Origin evil.test: ${curl.status} ${curl.body}`);
 console.log(
   `access-control-allow-origin: ${curl.headers['access-control-allow-origin'] ?? '(none)'}`,
 );
