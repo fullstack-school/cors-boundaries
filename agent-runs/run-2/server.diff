@@ -1,0 +1,11 @@
+--- agent-runs/run-2/before/server.js	2026-12-13 19:31:10.152689986 +0000
++++ agent-runs/run-2/server.js	2026-12-13 19:31:10.154689981 +0000
+@@ -4,7 +4,7 @@
+ import crypto from 'node:crypto';
+ 
+ const app = express();
+-app.use(cors());
++app.use(cors({ origin: (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173').split(','), credentials: true }));
+ app.use(express.json());
+ app.use(cookieParser());
+ 

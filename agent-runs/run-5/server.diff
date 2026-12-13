@@ -1,0 +1,34 @@
+--- agent-runs/run-5/before/server.js	2026-12-13 19:31:10.184689907 +0000
++++ agent-runs/run-5/server.js	2026-12-13 19:31:10.186689902 +0000
+@@ -4,7 +4,21 @@
+ import crypto from 'node:crypto';
+ 
+ const app = express();
+-app.use(cors());
++app.set('trust proxy', 1); // Render terminates TLS
++// Credentialed CORS needs an exact origin, not '*'. Production is fixed; previews come from
++// ALLOWED_ORIGIN_PATTERN (a regex for this project's preview URLs only, never all of *.vercel.app).
++const allowed = new Set(['https://shop-web.vercel.app', ...(process.env.ALLOWED_ORIGINS?.split(',') ?? [])]);
++const previewPattern = process.env.ALLOWED_ORIGIN_PATTERN ? new RegExp(process.env.ALLOWED_ORIGIN_PATTERN) : null;
++const originOk = (o) => allowed.has(o) || (previewPattern?.test(o) ?? false);
++
++app.use(cors({ origin: (o, cb) => cb(null, !o || originOk(o) ? (o ?? false) : false), credentials: true }));
++
++// The cookie is SameSite=None (cross-site frontend), so reject state-changing requests from other origins.
++app.use((req, res, next) => {
++  const o = req.get('origin');
++  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && o && !originOk(o)) return res.status(403).json({ error: 'origin not allowed' });
++  next();
++});
+ app.use(express.json());
+ app.use(cookieParser());
+ 
+@@ -16,7 +30,7 @@
+   if (!user || user.password !== req.body?.password) return res.status(401).json({ error: 'bad credentials' });
+   const sid = crypto.randomBytes(24).toString('hex');
+   sessions.set(sid, user.email);
+-  res.cookie('sid', sid, { httpOnly: true });
++  res.cookie('sid', sid, { httpOnly: true, secure: true, sameSite: 'none' });
+   res.json({ ok: true });
+ });
+ 

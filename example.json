@@ -1,0 +1,23 @@
+{
+  "name": "cors-boundaries",
+  "title": "Does CORS stop CSRF? What a browser test shows",
+  "article": "https://fullstack.school/cors-vs-csrf/",
+  "measured": {
+    "on": "13 Dec 2026, Chrome 156 headless, Linux 6.12, Node 24.23.0, Express 5.3.0, cors 2.8.6",
+    "items": [
+      {
+        "value": "0",
+        "label": "preflights before a form on evil.test changed the user's email, with CORS locked to one origin"
+      },
+      {
+        "value": "0 of 6",
+        "label": "Claude Code fixes for the credentialed CORS error that reflected any Origin: all six wrote an allowlist"
+      },
+      {
+        "value": "125 s",
+        "label": "after sign-in, a cookie with no SameSite no longer went with a cross-site form POST; seconds after, it did"
+      }
+    ]
+  },
+  "tryInXano": false
+}

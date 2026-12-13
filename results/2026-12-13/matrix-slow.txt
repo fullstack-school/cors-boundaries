@@ -1,0 +1,24 @@
+attack                           cors       cookie  3p cooks defense       result
+form from evil.test              allowlist  None    allowed  -             email changed, no preflight
+text/plain fetch from evil.test  allowlist  None    allowed  -             handler ran signed in, no preflight
+json fetch from evil.test        allowlist  None    allowed  -             POST never sent, preflight
+read from app.shop.test          allowlist  None    allowed  -             read ada@shop.test
+read from evil.test              allowlist  None    allowed  -             script blocked from reading
+read from app.shop.test          wildcard   None    allowed  -             script blocked from reading
+read from evil.test              reflect    None    allowed  -             read ada@shop.test
+read from evil.test              reflect    None    blocked  -             read a 401
+read from evil.test              reflect    Lax     allowed  -             read a 401
+steal token from evil.test       reflect    None    allowed  CSRF token    email changed, no preflight
+form from evil.test              allowlist  None    blocked  -             email changed, no preflight
+form from evil.test              allowlist  Lax     allowed  -             refused 401, no preflight
+form from blog.shop.test         allowlist  Lax     allowed  -             email changed, no preflight
+form from evil.test              allowlist  unset   allowed  -             email changed, no preflight
+form from evil.test              allowlist  None    allowed  CSRF token    refused 403, no preflight
+form from evil.test              allowlist  None    allowed  Origin check  refused 403, no preflight
+form from blog.shop.test         allowlist  Lax     allowed  Origin check  refused 403, no preflight
+form from evil.test              allowlist  unset   allowed  -             refused 401, no preflight (after 125 s)
+
+from Node, Origin: https://evil.test, allowlist: 200 {"email":"ada@shop.test","name":"Ada"}
+access-control-allow-origin: (none)
+
+Chrome/156.0.8078.129, linux 6.12.68+ x64, Node v24.23.0

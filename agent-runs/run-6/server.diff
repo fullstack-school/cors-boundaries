@@ -1,0 +1,32 @@
+--- agent-runs/run-6/before/server.js	2026-12-13 19:31:10.196689878 +0000
++++ agent-runs/run-6/server.js	2026-12-13 19:31:10.197689875 +0000
+@@ -4,7 +4,19 @@
+ import crypto from 'node:crypto';
+ 
+ const app = express();
+-app.use(cors());
++const allowed = new Set([
++  'https://shop-web.vercel.app',
++  ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
++]);
++app.use(cors({ origin: (origin, cb) => cb(null, !origin || allowed.has(origin) ? (origin ?? false) : false), credentials: true }));
++
++// The session cookie is cross-site, so SameSite can't protect it: refuse state-changing
++// requests whose Origin isn't on the allowlist (CSRF defence).
++app.use((req, res, next) => {
++  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
++  if (!allowed.has(req.get('origin'))) return res.status(403).json({ error: 'origin not allowed' });
++  next();
++});
+ app.use(express.json());
+ app.use(cookieParser());
+ 
+@@ -16,7 +28,7 @@
+   if (!user || user.password !== req.body?.password) return res.status(401).json({ error: 'bad credentials' });
+   const sid = crypto.randomBytes(24).toString('hex');
+   sessions.set(sid, user.email);
+-  res.cookie('sid', sid, { httpOnly: true });
++  res.cookie('sid', sid, { httpOnly: true, secure: true, sameSite: 'none' });
+   res.json({ ok: true });
+ });
+ 

@@ -1,0 +1,31 @@
+{
+  "name": "cors-boundaries",
+  "private": true,
+  "type": "module",
+  "description": "Which cross-site requests CORS stops and which it doesn't, tested in headless Chrome: form CSRF, credentialed reads, the reflected origin, SameSite, CSRF tokens and an Origin check.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "matrix": "node src/matrix.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "screenshot": "node src/screenshot.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "24.19.4",
+    "cookie-parser": "^1.4.7",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}
