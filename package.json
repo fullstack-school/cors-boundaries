@@ -17,12 +17,12 @@
     "screenshot": "node src/screenshot.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "cookie-parser": "^1.4.7",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "cors": "^2.8.6",
